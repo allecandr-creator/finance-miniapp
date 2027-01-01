@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ed"><title>Мои финансы</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+ --bg:#f5f2eb;--paper:#fffdf9;--ink:#30343a;--muted:#85888d;
+ --blue:#8da9bd;--blue-soft:#e8eff2;--line:#e9e4db;
+ --green:#789889;--red:#bf817c;--shadow:0 10px 30px rgba(57,62,67,.06);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
+button,select{font:inherit}
+.app{max-width:560px;margin:auto;padding:env(safe-area-inset-top) 17px calc(94px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;padding:24px 3px 19px}
+.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#92938d}
+h1{font:500 29px/1.12 Georgia,"Times New Roman",serif;margin:7px 0 0;letter-spacing:-.4px}
+.leaf{width:54px;height:54px;display:grid;place-items:center;color:#8da89b;font:42px/1 Georgia,serif;opacity:.85;transform:rotate(-18deg)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(132deg,#e7eef0 0%,#f0eee6 58%,#f5f0e8 100%);border:1px solid #e2e6e2;border-radius:25px;padding:23px 21px 20px;box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;z-index:-1;right:-16px;top:-24px;width:170px;height:170px;opacity:.24;background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180' fill='none' stroke='%237d9b8b' stroke-width='1.5'%3E%3Cpath d='M155 8C124 44 111 78 102 161M130 42c-24-8-37-20-43-34 25 2 40 12 43 34Zm-16 31c-24-5-39-16-48-31 27 0 43 10 48 31Zm-10 32c-23 0-39-8-52-21 25-5 42 1 52 21Zm-7 30c-20 4-38 0-54-10 22-10 40-8 54 10Z'/%3E%3C/svg%3E")}
+.hero:after{content:"";position:absolute;z-index:-1;left:-28px;bottom:-58px;width:150px;height:150px;opacity:.10;background:radial-gradient(ellipse at center,#8da89b 0 2px,transparent 3px);background-size:13px 13px;transform:rotate(-25deg)}
+.hero .label{color:#66747d;font-size:12px}
+.total{font:500 35px/1.15 Georgia,"Times New Roman",serif;margin:10px 0 20px;letter-spacing:-.6px}
+.hero-foot{display:flex;gap:25px;position:relative;z-index:1;flex-wrap:wrap}
+.hero-foot span{display:block;color:#6f7880;font-size:11px;margin-bottom:5px}
+.hero-foot b{font-size:14px;font-weight:650}
+.section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:27px 2px 12px}
+.section h2{font:500 21px/1.2 Georgia,"Times New Roman",serif;margin:0}
+.subtle{color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile,.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow)}
+.tile{min-height:88px;position:relative;overflow:hidden}
+.tile:after{content:"";position:absolute;right:8px;top:7px;width:25px;height:25px;border:1px solid #dce5df;border-radius:50%;opacity:.65}
+.tile .tlabel{font-size:11px;color:var(--muted)}
+.tile strong{display:block;font:500 19px Georgia,"Times New Roman",serif;margin-top:9px}
+.account{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.account:last-child{border:0}
+.account b{font-weight:600}
+.account small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+.amount{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 1px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row-title{font-weight:550;line-height:1.35}
+.row small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.positive{color:var(--green)}.negative{color:var(--red)}
+.bar{height:7px;background:#eeeae3;border-radius:9px;overflow:hidden;margin:9px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#91aebd,#b8c9ce);border-radius:9px}
+.tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:rgba(255,253,249,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(224,219,209,.9);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
+.tabs button{border:0;background:none;color:#92969a;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px;padding:3px 8px}
+.tabs button span{font-size:20px;line-height:1.15}
+.tabs button.active{color:#627f93}
+.page{display:none}.page.active{display:block}
+.empty{padding:25px 10px;text-align:center;color:var(--muted);font-size:12px}
+.loading{padding:35px;text-align:center;color:var(--muted)}
+.error{background:#f7e9e7;color:#925f5b;padding:13px;border-radius:12px;margin-top:14px;line-height:1.45}
+.month{border:1px solid var(--line);background:var(--paper);padding:8px 11px;border-radius:11px;color:var(--ink)}
+.chart{display:flex;align-items:end;gap:7px;height:125px;padding:12px 0 0}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:end}
+.chart-col i{display:block;width:100%;max-width:25px;background:linear-gradient(#9db5c5,#d5dfe0);border-radius:7px 7px 2px 2px;min-height:2px}
+.chart-col small{font-size:9px;color:var(--muted)}
+@media(max-width:360px){.app{padding-left:13px;padding-right:13px}.total{font-size:31px}.hero-foot{gap:16px}.section h2{font-size:19px}}
+
+.leaf{width:76px;height:66px;position:relative;opacity:.92}
+.leaf:before{content:"";position:absolute;right:1px;top:0;width:50px;height:60px;opacity:.58;background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 70' fill='none' stroke='%237d9b8b' stroke-width='1.5'%3E%3Cpath d='M30 66C28 40 17 20 4 5M28 48C14 49 7 42 3 32c13 0 22 5 25 16Zm-3-17C15 28 11 19 10 10c12 4 17 11 15 21Zm7 22c13-1 20-8 23-18-13 1-21 7-23 18Z'/%3E%3C/svg%3E")}
+.hero .botanical{position:absolute;pointer-events:none;right:5px;bottom:3px;width:112px;height:120px;opacity:.24;background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 130' fill='none' stroke='%237d9b8b' stroke-width='1.6'%3E%3Cpath d='M56 124C55 91 45 49 14 12M52 93C30 94 17 83 9 63c21 0 36 9 43 30Zm-8-34C23 56 15 42 13 25c19 5 31 16 31 34Z'/%3E%3Cpath d='M62 123C68 87 86 52 109 30M73 91c-3-18 6-31 20-39-1 17-7 30-20 39Zm12-29c1-15 9-24 22-29-2 15-9 25-22 29Z'/%3E%3Cpath d='M89 20c-8-9-5-16 2-17 7 0 10 7 7 13 8-8 16-4 15 3-2 8-10 9-16 5 3 9-3 14-9 10-6-4-4-11 1-14Z'/%3E%3C/svg%3E")}
+.botanical-panel{position:relative;overflow:hidden}
+.botanical-panel:after{content:"";position:absolute;right:7px;bottom:3px;width:72px;height:78px;opacity:.13;pointer-events:none;background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 90' fill='none' stroke='%237d9b8b' stroke-width='1.5'%3E%3Cpath d='M40 86C40 55 30 28 8 8M37 63C22 65 12 57 7 44c15 0 25 6 30 19Zm-5-22C19 38 13 28 12 17c13 4 21 11 20 24Z'/%3E%3Ccircle cx='57' cy='23' r='9'/%3E%3Ccircle cx='68' cy='30' r='8'/%3E%3Ccircle cx='57' cy='39' r='8'/%3E%3Cpath d='M57 14v35'/%3E%3C/svg%3E")}
+
+</style></head><body><main class="app"><header class="top"><div><div class="eyebrow">Ваш финансовый дневник</div><h1 id="greeting">Мои финансы</h1></div><div class="leaf" aria-hidden="true">❧</div></header>
+<div id="loading" class="loading">Загружаю ваши финансы…</div><div id="error" class="error" hidden></div>
+<section id="home" class="page active"><div class="hero"><div class="botanical" aria-hidden="true"></div><div class="label">Общий баланс</div><div class="total" id="total">—</div><div class="hero-foot"><div><span>Доходы за месяц</span><b id="income">—</b></div><div><span>Расходы за месяц</span><b id="expense">—</b></div></div></div><div class="section"><h2>Мои счета</h2><span class="subtle" id="accounts-count"></span></div><div class="panel" id="accounts"></div><div class="section"><h2>Последние операции</h2><span class="subtle">Этот месяц</span></div><div class="panel" id="recent"></div><div class="section"><h2>Ближайшие платежи</h2></div><div class="panel" id="payments"></div></section>
+<section id="analytics" class="page"><div class="section"><h2>Аналитика</h2><input class="month" id="period" type="month" aria-label="Выбрать месяц аналитики"></div><div class="grid"><div class="tile"><div class="tlabel">Доходы</div><strong id="a-income">—</strong></div><div class="tile"><div class="tlabel">Расходы</div><strong id="a-expense">—</strong></div></div><div class="section"><h2>Расходы по категориям</h2></div><div class="panel botanical-panel" id="categories"></div><div class="section"><h2>Динамика расходов</h2></div><div class="panel"><div class="chart" id="chart"></div></div></section>
+<section id="budgets" class="page"><div class="section"><h2>Бюджеты</h2><span class="subtle" id="budget-month"></span></div><div class="panel botanical-panel" id="budget-list"></div><div class="section"><h2>Накопления</h2></div><div class="panel" id="savings-list"></div><div class="section"><h2>Цели</h2></div><div class="panel" id="goals"></div></section>
+</main><nav class="tabs"><button class="active" data-page="home"><span>⌂</span>Главная</button><button data-page="analytics"><span>◔</span>Аналитика</button><button data-page="budgets"><span>▤</span>Бюджеты</button></nav>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const API_URL='https://bwoilakeyezjfwytnyvk.supabase.co/functions/v1/hyper-task';
+const fmt=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(Number(n||0));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);let data=null;
+function currentMonthValue(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;}
+async function load(){try{const initData=tg?.initData||'';if(!initData)throw new Error('Откройте приложение через кнопку в Telegram, а не в обычном браузере.');$('period').value=currentMonthValue();const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData,period:$('period').value})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Не удалось загрузить данные');data=j;render();$('loading').hidden=true;}catch(e){$('loading').hidden=true;$('error').hidden=false;$('error').textContent=e.message;}}
+function rows(items,empty){return items.length?items.join(''):`<div class="empty">${empty}</div>`}
+function render(){const d=data;$('greeting').textContent='Мои финансы';$('total').textContent=fmt(d.totalBalance);$('income').textContent=fmt(d.month.income);$('expense').textContent=fmt(d.month.expense);$('accounts-count').textContent=`${d.accounts.length} счет(а)`;
+$('accounts').innerHTML=rows(d.accounts.map(a=>`<div class="account"><div><b>${esc(a.name)}</b><small>${esc(a.account_type||'Счёт')}</small></div><div class="amount">${fmt(a.balance)}</div></div>`),'Счета не найдены');
+$('recent').innerHTML=rows(d.recent.map(t=>`<div class="row"><div><div class="row-title">${esc(t.category||t.description||'Операция')}</div><small>${new Date(t.occurred_at).toLocaleDateString('ru-RU')} · ${esc(t.account||'')}</small></div><div class="amount ${t.kind==='income'?'positive':'negative'}">${t.kind==='income'?'+':'−'}${fmt(t.amount)}</div></div>`),'Операций пока нет');
+$('payments').innerHTML=rows(d.payments.map(p=>`<div class="row"><div><div class="row-title">${esc(p.title)}</div><small>${new Date(p.due_date+'T12:00:00').toLocaleDateString('ru-RU')}</small></div><div class="amount">${fmt(p.amount)}</div></div>`),'Ближайших платежей нет');
+$('a-income').textContent=fmt(d.month.income);$('a-expense').textContent=fmt(d.month.expense);$('categories').innerHTML=rows(d.categories.map(c=>`<div class="row"><div style="flex:1"><div class="row-title">${esc(c.name)}</div><div class="bar"><i style="width:${Math.min(100,c.percent)}%"></i></div><small>${c.percent}% расходов</small></div><div class="amount">${fmt(c.amount)}</div></div>`),'Нет расходов по категориям');
+$('budget-month').textContent=d.month.label;$('budget-list').innerHTML=rows(d.budgets.map(b=>`<div class="row"><div style="flex:1"><div class="row-title">${esc(b.name)}</div><div class="bar"><i style="width:${Math.min(100,b.percent)}%;background:${b.percent>100?'#bf817c':'#8da9bd'}"></i></div><small>Потрачено ${fmt(b.spent)} из ${fmt(b.limit)} · остаток ${fmt(b.remaining)}</small></div><b>${b.percent}%</b></div>`),'Бюджеты на этот месяц не заданы');
+$('savings-list').innerHTML=rows(d.savings.map(a=>`<div class="account"><b>${esc(a.name)}</b><div class="amount">${fmt(a.balance)}</div></div>`),'Накопительные счета не найдены');$('goals').innerHTML=rows(d.goals.map(g=>`<div class="row"><div style="flex:1"><div class="row-title">${esc(g.name)}</div><div class="bar"><i style="width:${Math.min(100,g.percent)}%"></i></div><small>${fmt(g.current_amount)} из ${fmt(g.target_amount)}</small></div><b>${g.percent}%</b></div>`),'Активных целей пока нет');
+const vals=d.dailyExpenses||[];const max=Math.max(1,...vals.map(x=>x.amount));$('chart').innerHTML=vals.map(x=>`<div class="chart-col"><i style="height:${Math.max(2,x.amount/max*85)}%"></i><small>${esc(x.day)}</small></div>`).join('');}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));}));
+$('period').addEventListener('change',async()=>{if(!data||!$('period').value)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,period:$('period').value})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Не удалось загрузить выбранный месяц');data=j;render();$('error').hidden=true;}catch(e){$('error').hidden=false;$('error').textContent=e.message;}});
+load();
+</script></body></html>
