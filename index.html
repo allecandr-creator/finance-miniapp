@@ -70,7 +70,7 @@ h1{font:500 29px/1.12 Georgia,"Times New Roman",serif;margin:7px 0 0;letter-spac
 </main><nav class="tabs"><button class="active" data-page="home"><span>⌂</span>Главная</button><button data-page="analytics"><span>◔</span>Аналитика</button><button data-page="budgets"><span>▤</span>Бюджеты</button></nav>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-const API_URL='https://bwoilakeyezjfwytnyvk.supabase.co/functions/v1/finance-miniapp-api';
+const API_URL='https://bwoilakeyezjfwytnyvk.supabase.co/functions/v1/hyper-task';
 const fmt=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(Number(n||0));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);let data=null;
