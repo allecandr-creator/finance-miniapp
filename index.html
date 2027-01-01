@@ -81,8 +81,14 @@ const API_URL='https://bwoilakeyezjfwytnyvk.supabase.co/functions/v1/hyper-task'
 const fmt=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(Number(n||0));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);let data=null;
+function showApiDebug(period, response, payload){
+  const el=$('api-debug-content');
+  if(!el)return;
+  el.textContent='Запрошенный месяц: '+period+'\\nHTTP: '+response.status+'\\nОтвет API:\\n'+JSON.stringify(payload,null,2);
+}
+
 function currentMonthValue(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;}
-async function load(){try{const initData=tg?.initData||'';if(!initData)throw new Error('Откройте приложение через кнопку в Telegram, а не в обычном браузере.');$('period').value=currentMonthValue();const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData,period:$('period').value})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Не удалось загрузить данные');data=j;render();$('loading').hidden=true;}catch(e){$('loading').hidden=true;$('error').hidden=false;$('error').textContent=e.message;}}
+async function load(){try{const initData=tg?.initData||'';if(!initData)throw new Error('Откройте приложение через кнопку в Telegram, а не в обычном браузере.');$('period').value=currentMonthValue();const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData,period:$('period').value})});const j=await r.json();showApiDebug($('period').value,r,j);if(!r.ok)throw new Error(j.error||'Не удалось загрузить данные');data=j;render();$('loading').hidden=true;}catch(e){$('loading').hidden=true;$('error').hidden=false;$('error').textContent=e.message;}}
 function rows(items,empty){return items.length?items.join(''):`<div class="empty">${empty}</div>`}
 function render(){const d=data;$('greeting').textContent='Мои финансы';$('total').textContent=fmt(d.totalBalance);$('income').textContent=fmt(d.month.income);$('expense').textContent=fmt(d.month.expense);$('accounts-count').textContent=`${d.accounts.length} счет(а)`;
 $('accounts').innerHTML=rows(d.accounts.map(a=>`<div class="account"><div><b>${esc(a.name)}</b><small>${esc(a.account_type||'Счёт')}</small></div><div class="amount">${fmt(a.balance)}</div></div>`),'Счета не найдены');
@@ -93,6 +99,11 @@ $('budget-month').textContent=d.month.label;$('budget-list').innerHTML=rows(d.bu
 $('savings-list').innerHTML=rows(d.savings.map(a=>`<div class="account"><b>${esc(a.name)}</b><div class="amount">${fmt(a.balance)}</div></div>`),'Накопительные счета не найдены');$('goals').innerHTML=rows(d.goals.map(g=>`<div class="row"><div style="flex:1"><div class="row-title">${esc(g.name)}</div><div class="bar"><i style="width:${Math.min(100,g.percent)}%"></i></div><small>${fmt(g.current_amount)} из ${fmt(g.target_amount)}</small></div><b>${g.percent}%</b></div>`),'Активных целей пока нет');
 const vals=d.dailyExpenses||[];const max=Math.max(1,...vals.map(x=>x.amount));$('chart').innerHTML=vals.map(x=>`<div class="chart-col"><i style="height:${Math.max(2,x.amount/max*85)}%"></i><small>${esc(x.day)}</small></div>`).join('');}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));}));
-$('period').addEventListener('change',async()=>{if(!data||!$('period').value)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,period:$('period').value})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Не удалось загрузить выбранный месяц');data=j;render();$('error').hidden=true;}catch(e){$('error').hidden=false;$('error').textContent=e.message;}});
+$('period').addEventListener('change',async()=>{if(!data||!$('period').value)return;try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,period:$('period').value})});const j=await r.json();showApiDebug($('period').value,r,j);if(!r.ok)throw new Error(j.error||'Не удалось загрузить выбранный месяц');data=j;render();$('error').hidden=true;}catch(e){$('error').hidden=false;$('error').textContent=e.message;}});
 load();
-</script></body></html>
+</script>
+<div id="api-debug" style="margin:12px;padding:12px;border:1px solid #8da9bd;border-radius:12px;background:#171b1d;color:#e8e8e8;font:12px/1.45 monospace;white-space:pre-wrap;overflow-wrap:anywhere">
+<strong>Проверка ответа API</strong>
+<div id="api-debug-content">Ожидание ответа…</div>
+</div>
+</body></html>
